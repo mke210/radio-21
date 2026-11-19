@@ -1275,7 +1275,7 @@
   // ======================================================
 
   function urlEpisodio(id) {
-    return location.origin + "/podcast.html?ep=" + encodeURIComponent(id);
+    return location.origin + "/api/ep?id=" + encodeURIComponent(id);
   }
 
   function compartirFacebook(item) {

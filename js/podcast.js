@@ -95,7 +95,7 @@
   }
 
   function urlCompartir(ep) {
-    return location.origin + location.pathname + "?ep=" + encodeURIComponent(ep.id);
+    return location.origin + "/api/ep?id=" + encodeURIComponent(ep.id);
   }
 
   function compartirFacebook(ep) {
@@ -106,7 +106,7 @@
   async function compartirOtro(ep, btn) {
     const url = urlCompartir(ep);
     if (navigator.share) {
-      try { await navigator.share({ title: ep.titulo, text: "🎙️ Escucha «" + ep.titulo + "» en Podcast 21", url }); return; } catch (e) { return; }
+      try { await navigator.share({ title: ep.titulo, text: "🎙️ " + ep.titulo + " — ¡Estamos estrenando un nuevo capítulo! Escúchanos en Radio 21 y déjanos tu me gusta para continuar con este proyecto.", url }); return; } catch (e) { return; }
     }
     try {
       await navigator.clipboard.writeText(url);
