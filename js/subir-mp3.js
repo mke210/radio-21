@@ -78,6 +78,7 @@
       }
 
       // 3) Publicar el episodio (igual que antes, solo cambian las URLs)
+      if ($("destacado").checked) await db.from("audios").update({ destacado: false }).eq("destacado", true);
       const { error: e3 } = await db.from("audios").insert({
         titulo: titulo,
         alumno: $("alumno").value.trim() || "Anónimo",

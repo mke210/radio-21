@@ -130,6 +130,8 @@
 
   on("btnGuardarPreview", "click", guardarPreview);
   on("btnDescartarPreview", "click", descartarPreview);
+  on("destacadoPreview", "change", () => { $("destacado").checked = $("destacadoPreview").checked; });
+  on("destacado", "change", () => { if ($("destacadoPreview")) $("destacadoPreview").checked = $("destacado").checked; });
 
   on("btnMusica", "click", toggleMusica);
   on("btnQuitarMusica", "click", quitarMusicaLocal);
@@ -1171,12 +1173,14 @@
   // ======================================================
 
   function mostrarPreview(blob, dur) {
+    if ($("postPublicar")) $("postPublicar").style.display = "none";
     pendingBlob = blob;
     pendingDur = dur;
     const bloque = $("previewPrincipal");
     const aud = $("previewAudio");
     if (!bloque || !aud) return;
     aud.src = URL.createObjectURL(blob);
+    if ($("destacadoPreview")) $("destacadoPreview").checked = $("destacado").checked;
     bloque.style.display = "block";
     bloque.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -1267,6 +1271,74 @@
   }
 
   // ======================================================
+  // COMPARTIR (Facebook) Y DESTACADO
+  // ======================================================
+
+  function urlEpisodio(id) {
+    return location.origin + "/podcast.html?ep=" + encodeURIComponent(id);
+  }
+
+  function compartirFacebook(item) {
+    const u = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(urlEpisodio(item.id));
+    window.open(u, "_blank", "noopener,width=640,height=560");
+  }
+
+  async function copiarEnlaceEpisodio(item) {
+    const url = urlEpisodio(item.id);
+    try {
+      await navigator.clipboard.writeText(url);
+      estadoGrabacion("🔗 Enlace copiado: " + url);
+    } catch (e) {
+      prompt("Copia el enlace del episodio:", url);
+    }
+  }
+
+  // Solo puede haber un episodio destacado a la vez
+  async function quitarDestacados(exceptoId) {
+    let q = db.from("audios").update({ destacado: false }).eq("destacado", true);
+    if (exceptoId) q = q.neq("id", exceptoId);
+    await q;
+  }
+
+  async function toggleDestacado(id) {
+    const item = audios.find(a => a.id === id);
+    if (!item) return;
+    if (item.destacado) {
+      await db.from("audios").update({ destacado: false }).eq("id", id);
+    } else {
+      await quitarDestacados(id);
+      await db.from("audios").update({ destacado: true }).eq("id", id);
+    }
+    await cargarTodo();
+  }
+
+  // Panel que aparece justo después de publicar
+  function mostrarPostPublicacion(ep) {
+    const box = $("postPublicar");
+    if (!box || !ep) return;
+    box.style.display = "block";
+    $("postPublicarTitulo").textContent = `✅ «${ep.titulo}» ya está publicado`;
+    $("btnPostFacebook").onclick = () => compartirFacebook(ep);
+    $("btnPostCopiar").onclick = () => copiarEnlaceEpisodio(ep);
+    const bd = $("btnPostDestacar");
+    const pintar = () => { bd.textContent = ep.destacado ? "⭐ Es el destacado (quitar)" : "⭐ Destacar este episodio"; };
+    pintar();
+    bd.onclick = async () => {
+      if (ep.destacado) {
+        await db.from("audios").update({ destacado: false }).eq("id", ep.id);
+        ep.destacado = false;
+      } else {
+        await quitarDestacados(ep.id);
+        await db.from("audios").update({ destacado: true }).eq("id", ep.id);
+        ep.destacado = true;
+      }
+      pintar();
+      await cargarTodo();
+    };
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // ======================================================
   // GUARDAR EPISODIO (subida vía B2, no Supabase Storage)
   // ======================================================
 
@@ -1311,11 +1383,13 @@
         }
       }
 
-      const { error: err2 } = await db.from("audios").insert({
+      if (destacado) await quitarDestacados(null);
+
+      const { data: nuevo, error: err2 } = await db.from("audios").insert({
         titulo, alumno, descripcion, categoria, temporada, destacado,
         archivo, url: urlAudio, imagen: urlImagen,
         publicado: true, duracion: duracionSeg || 0
-      });
+      }).select().single();
 
       if (err2) { estadoGrabacion("Error al guardar.", true); return; }
 
@@ -1323,8 +1397,10 @@
       ["titulo", "alumno", "descripcion"].forEach(id => $(id).value = "");
       $("imagen").value = "";
       $("destacado").checked = false;
+      if ($("destacadoPreview")) $("destacadoPreview").checked = false;
 
       await cargarTodo();
+      mostrarPostPublicacion(nuevo);
     } catch (error) {
       console.error(error);
       estadoGrabacion("Error al guardar.", true);
@@ -1417,7 +1493,7 @@
     info.className = "ep-info";
     const t = document.createElement("div");
     t.className = "ep-titulo";
-    t.textContent = item.titulo;
+    t.textContent = (item.destacado ? "⭐ " : "") + item.titulo;
     const meta = document.createElement("div");
     meta.className = "ep-meta";
     const fecha = item.creado_en ? new Date(item.creado_en).toLocaleDateString("es-MX") : "";
@@ -1439,6 +1515,8 @@
     if (typeof window.P21_abrirEditorEpisodio === "function") {
       acc.appendChild(btnMini("🎛️ Audio", "btn-edit", () => window.P21_abrirEditorEpisodio(item)));
     }
+    acc.appendChild(btnMini(item.destacado ? "⭐ Destacado" : "☆ Destacar", item.destacado ? "btn-gold" : "btn-ghost", () => toggleDestacado(item.id)));
+    acc.appendChild(btnMini("📘 Facebook", "btn-blue", () => compartirFacebook(item)));
     const mas = document.createElement("details");
     mas.className = "ep-mas";
     const ms = document.createElement("summary");
@@ -1446,6 +1524,7 @@
     ms.title = "Más acciones";
     const menu = document.createElement("div");
     menu.className = "ep-menu";
+    menu.appendChild(btnMini("🔗 Copiar enlace", "btn-ghost", () => copiarEnlaceEpisodio(item)));
     menu.appendChild(btnMini(publicado ? "🙈 Ocultar" : "👁 Publicar", publicado ? "btn-hide" : "btn-pub", () => togglePublicar(item.id)));
     menu.appendChild(btnMini("🗑 Borrar", "btn-del", () => borrarAudio(item.id)));
     mas.appendChild(ms);

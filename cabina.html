@@ -126,6 +126,7 @@
       background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.10); }
     .biblio-item.activa { border-color:#f2c14e; background:rgba(242,193,78,0.12); }
     .biblio-nombre { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .post-publicar { margin-top:14px; padding:12px; border-radius:12px; background:rgba(60,180,100,0.12); border:1px solid rgba(60,180,100,0.45); }
     /* ----- Administrar episodios ----- */
     .ep-filtros { display:flex; flex-wrap:wrap; gap:8px; }
     .ep-filtros input { flex:2 1 220px; }
@@ -301,6 +302,7 @@
 
       <div id="previewPrincipal" style="display:none;">
         <p class="small">Escucha tu grabación. Si te convence publícala; si no, descártala y vuelve a intentar.</p>
+        <label class="check-label"><input id="destacadoPreview" type="checkbox" /> ⭐ Destacar este episodio al publicar (reemplaza al destacado actual)</label>
         <audio id="previewAudio" controls style="width:100%; margin-top:10px;" controlslist="nodownload"></audio>
         <div class="btn-row" style="margin-top:12px;">
           <button id="btnGuardarPreview" class="btn btn-gold">✅ Guardar y publicar</button>
@@ -335,6 +337,15 @@
           <button id="btnGuardarLocal" class="btn btn-gold">💾 Guardar en mi compu</button>
         </div>
         <p id="estadoGrabacionLocal" class="estado small"></p>
+      </div>
+    
+      <div id="postPublicar" class="post-publicar" style="display:none;">
+        <strong id="postPublicarTitulo"></strong>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="btnPostFacebook" class="btn btn-blue">📘 Compartir en Facebook</button>
+          <button id="btnPostCopiar" class="btn btn-ghost">🔗 Copiar enlace</button>
+          <button id="btnPostDestacar" class="btn btn-gold">⭐ Destacar este episodio</button>
+        </div>
       </div>
     </section>
 

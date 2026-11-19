@@ -72,6 +72,47 @@
     }
 
     renderEpisodios();
+    irAEpisodioCompartido();
+  }
+
+  // Si llegan desde un enlace compartido (podcast.html?ep=ID), se muestra
+  // ese episodio resaltado.
+  function irAEpisodioCompartido() {
+    const id = new URLSearchParams(location.search).get("ep");
+    if (!id) return;
+    const ep = todosEpisodios.find(e => String(e.id) === id);
+    if (!ep) return;
+    // Quita filtros que pudieran ocultarlo
+    categoriaActual = "Todas"; temporadaActual = "Todas"; busquedaActual = "";
+    filtroTemporada.value = "Todas"; inputBuscar.value = "";
+    actualizarBotonesCategoria();
+    renderEpisodios();
+    const card = episodiosDiv.querySelector(`[data-ep="${CSS.escape(String(ep.id))}"]`);
+    if (card) {
+      card.classList.add("episodio-compartido");
+      setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    }
+  }
+
+  function urlCompartir(ep) {
+    return location.origin + location.pathname + "?ep=" + encodeURIComponent(ep.id);
+  }
+
+  function compartirFacebook(ep) {
+    const u = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(urlCompartir(ep));
+    window.open(u, "_blank", "noopener,width=640,height=560");
+  }
+
+  async function compartirOtro(ep, btn) {
+    const url = urlCompartir(ep);
+    if (navigator.share) {
+      try { await navigator.share({ title: ep.titulo, text: "🎙️ Escucha «" + ep.titulo + "» en Podcast 21", url }); return; } catch (e) { return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      const t = btn.textContent; btn.textContent = "✅ Enlace copiado";
+      setTimeout(() => { btn.textContent = t; }, 1800);
+    } catch (e) { prompt("Copia el enlace:", url); }
   }
 
   // Genera los botones de categoría a partir de lo que realmente hay en
@@ -143,6 +184,7 @@
   function crearEpisodioCard(ep) {
     const card = document.createElement("article");
     card.className = "episodio-card";
+    card.dataset.ep = ep.id;
 
     const coverHTML = ep.imagen
       ? `<img src="${ep.imagen}" alt="${ep.titulo}" class="episodio-cover" loading="lazy" />`
@@ -173,6 +215,8 @@
           <button class="btn-like ${liked ? "liked" : ""}" data-id="${ep.id}">
             ❤ ${ep.likes || 0}
           </button>
+          <button class="btn-share btn-fb" type="button">📘 Compartir en Facebook</button>
+          <button class="btn-share btn-otro" type="button">🔗 Compartir / copiar enlace</button>
         </div>
         <audio class="episodio-audio" controls preload="none" controlslist="nodownload" data-id="${ep.id}">
           <source src="${ep.url}" />
@@ -185,6 +229,9 @@
 
     const btnLike = card.querySelector(".btn-like");
     btnLike.addEventListener("click", () => toggleLike(ep, btnLike));
+    card.querySelector(".btn-fb").addEventListener("click", () => compartirFacebook(ep));
+    const bo = card.querySelector(".btn-otro");
+    bo.addEventListener("click", () => compartirOtro(ep, bo));
 
     return card;
   }
