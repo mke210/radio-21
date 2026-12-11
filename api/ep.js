@@ -53,7 +53,8 @@ module.exports = async (req, res) => {
     "¡Estamos estrenando un nuevo capítulo! Escúchanos en Radio 21 y déjanos tu me gusta para continuar con este proyecto. 💛 " + resto;
   // La portada se sirve por /api/img para que siempre tenga un tipo de imagen válido
 const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id)}` : `${origin}/img/logo-podcast21.png`;
-  const urlPropia = `${origin}/api/ep?id=${encodeURIComponent(id)}`;
+  const v = String((req.query && req.query.v) || "").replace(/[^\w-]/g, "").slice(0, 12);
+  const urlPropia = `${origin}/api/ep?id=${encodeURIComponent(id)}` + (v ? `&v=${v}` : "");
 
   const html = `<!DOCTYPE html>
 <html lang="es"><head>
