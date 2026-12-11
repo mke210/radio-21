@@ -70,7 +70,7 @@
       const img = $("imagen").files[0];
       if (img) {
         try {
-          urlImagen = await subirArchivo(img, "portadas");
+          urlImagen = await subirArchivo(window.P21_optimizarImagen ? await window.P21_optimizarImagen(img) : img, "portadas");
         } catch (e2) {
           avisoImg = " ⚠️ Portada no subida: " + e2.message;
           console.error("Error de portada:", e2);

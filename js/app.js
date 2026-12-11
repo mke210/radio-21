@@ -21,6 +21,29 @@
   // ======================================================
   // nombreArchivo se pasa aparte porque los Blobs de grabación
   // (a diferencia de los File de un <input>) no tienen .name
+  // Reduce la portada a JPG de máx. 1200 px (≈150-300 KB) para que cargue
+  // rápido y las redes sociales la acepten sin problema.
+  async function optimizarImagen(file) {
+    try {
+      if (!file || !file.type.startsWith("image/")) return file;
+      const bmp = await createImageBitmap(file);
+      const escala = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * escala), h = Math.round(bmp.height * escala);
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const c = cv.getContext("2d");
+      c.fillStyle = "#fff"; c.fillRect(0, 0, w, h);
+      c.drawImage(bmp, 0, 0, w, h);
+      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+      if (!blob || blob.size >= file.size) return file.size > 0 && blob && blob.size < file.size ? blob : file;
+      return new File([blob], (file.name || "portada").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (e) {
+      console.warn("No se pudo optimizar la portada:", e);
+      return file;
+    }
+  }
+  window.P21_optimizarImagen = optimizarImagen;
+
   async function subirArchivoB2(blobOArchivo, nombreArchivo, folder) {
     if (!db) throw new Error("Falta configurar Supabase.");
     const { data: sesion } = await db.auth.getSession();
@@ -1405,7 +1428,7 @@
       if (archivoImg) {
         const nombreImg = `${Date.now()}-${slug(titulo)}.jpg`;
         try {
-          urlImagen = await subirArchivoB2(archivoImg, nombreImg, "portadas");
+          urlImagen = await subirArchivoB2(await optimizarImagen(archivoImg), nombreImg, "portadas");
         } catch (eImg) {
           console.error("Error de portada:", eImg);
         }
@@ -1623,7 +1646,7 @@
     if (archivoImg) {
       const nombreImg = `${Date.now()}-edit.jpg`;
       try {
-        urlImagen = await subirArchivoB2(archivoImg, nombreImg, "portadas");
+        urlImagen = await subirArchivoB2(await optimizarImagen(archivoImg), nombreImg, "portadas");
       } catch (e) {
         console.error(e);
       }

@@ -21,9 +21,13 @@ module.exports = async (req, res) => {
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   const logo = `https://${host}/img/logo-podcast21.png`;
   const id = String((req.query && req.query.id) || "");
-  const volverLogo = () => { res.statusCode = 302; res.setHeader("Location", logo); res.end(); };
+  const depurar = !!(req.query && req.query.debug);
+  const volverLogo = (motivo) => {
+    if (depurar) { res.statusCode = 200; res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Se usaría el logo. Motivo: " + motivo); }
+    res.statusCode = 302; res.setHeader("Location", logo); res.end();
+  };
 
-  if (!/^[\w-]{1,64}$/.test(id)) return volverLogo();
+  if (!/^[\w-]{1,64}$/.test(id)) return volverLogo("id no válido");
 
   try {
     const r = await fetch(
@@ -32,13 +36,13 @@ module.exports = async (req, res) => {
     );
     const rows = await r.json();
     const url = Array.isArray(rows) && rows[0] && rows[0].imagen;
-    if (!url) return volverLogo();
+    if (!url) return volverLogo("el episodio no tiene portada o no está publicado");
 
     const img = await fetch(url);
-    if (!img.ok) return volverLogo();
+    if (!img.ok) return volverLogo("la portada no se pudo descargar (" + img.status + ") desde " + url);
     const buf = Buffer.from(await img.arrayBuffer());
     const tipo = tipoPorBytes(buf);
-    if (!tipo) return volverLogo();
+    if (!tipo) return volverLogo("el archivo no es JPG/PNG/GIF/WEBP válido (" + buf.length + " bytes)");
 
     // Vercel limita la respuesta a ~4.5 MB: si es más grande, se usa el original
     if (buf.length > 4 * 1024 * 1024) { res.statusCode = 302; res.setHeader("Location", url); return res.end(); }
@@ -48,6 +52,6 @@ module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     res.end(buf);
   } catch (e) {
-    volverLogo();
+    volverLogo("error: " + (e && e.message));
   }
 };
