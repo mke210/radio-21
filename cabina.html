@@ -127,6 +127,14 @@
     .biblio-item.activa { border-color:#f2c14e; background:rgba(242,193,78,0.12); }
     .biblio-nombre { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .post-publicar { margin-top:14px; padding:12px; border-radius:12px; background:rgba(60,180,100,0.12); border:1px solid rgba(60,180,100,0.45); }
+    .ibtn { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:0; border-radius:50%;
+      cursor:pointer; color:#fff; background:#475569; padding:0; transition:transform .12s; }
+    .ibtn:hover { transform:scale(1.1); }
+    .ibtn-fb { background:#1877f2; } .ibtn-wa { background:#25d366; } .ibtn-link { background:#475569; }
+    .ibtn.copiado { background:#2e9e5b; }
+    .compartir-iconos { display:inline-flex; gap:6px; margin-left:auto; }
+    .ep-acciones .ibtn { width:30px; height:30px; }
+    .ep-acciones .compartir-iconos { margin-left:4px; }
     /* ----- Administrar episodios ----- */
     .ep-filtros { display:flex; flex-wrap:wrap; gap:8px; }
     .ep-filtros input { flex:2 1 220px; }
@@ -342,8 +350,9 @@
       <div id="postPublicar" class="post-publicar" style="display:none;">
         <strong id="postPublicarTitulo"></strong>
         <div class="btn-row" style="margin-top:8px;">
-          <button id="btnPostFacebook" class="btn btn-blue">📘 Compartir en Facebook</button>
-          <button id="btnPostCopiar" class="btn btn-ghost">🔗 Copiar enlace</button>
+          <button id="btnPostFacebook" class="ibtn ibtn-fb" title="Compartir en Facebook" aria-label="Compartir en Facebook"></button>
+          <button id="btnPostWhatsApp" class="ibtn ibtn-wa" title="Compartir en WhatsApp" aria-label="Compartir en WhatsApp"></button>
+          <button id="btnPostCopiar" class="ibtn ibtn-link" title="Copiar enlace" aria-label="Copiar enlace"></button>
           <button id="btnPostDestacar" class="btn btn-gold">⭐ Destacar este episodio</button>
         </div>
       </div>
