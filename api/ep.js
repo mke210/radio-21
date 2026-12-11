@@ -51,7 +51,8 @@ module.exports = async (req, res) => {
     : "Voces de los alumnos de la Secundaria 21 de Noviembre.";
   const descripcion =
     "¡Estamos estrenando un nuevo capítulo! Escúchanos en Radio 21 y déjanos tu me gusta para continuar con este proyecto. 💛 " + resto;
-  const imagen = (ep && ep.imagen) || `${origin}/img/logo-podcast21.png`;
+  // La portada se sirve por /api/img para que siempre tenga un tipo de imagen válido
+const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id)}` : `${origin}/img/logo-podcast21.png`;
   const urlPropia = `${origin}/api/ep?id=${encodeURIComponent(id)}`;
 
   const html = `<!DOCTYPE html>
@@ -64,6 +65,8 @@ module.exports = async (req, res) => {
 <meta property="og:title" content="${esc(titulo)}" />
 <meta property="og:description" content="${esc(descripcion)}" />
 <meta property="og:image" content="${esc(imagen)}" />
+<meta property="og:image:secure_url" content="${esc(imagen)}" />
+<meta property="og:image:alt" content="${esc(ep ? ep.titulo : "Podcast 21")}" />
 <meta property="og:url" content="${esc(urlPropia)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(titulo)}" />
