@@ -29,7 +29,8 @@ module.exports = async (req, res) => {
   const ua = req.headers["user-agent"] || "";
 
   // Personas: directo a la página
-  if (!BOTS.test(ua)) {
+  const depurar = !!(req.query && req.query.debug);
+  if (!depurar && !BOTS.test(ua)) {
     res.statusCode = 302; res.setHeader("Location", destino); return res.end();
   }
 
@@ -73,7 +74,7 @@ const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id
 <meta name="twitter:title" content="${esc(titulo)}" />
 <meta name="twitter:description" content="${esc(descripcion)}" />
 <meta name="twitter:image" content="${esc(imagen)}" />
-<meta http-equiv="refresh" content="0;url=${esc(destino)}" />
+${depurar ? "" : `<meta http-equiv="refresh" content="0;url=${esc(destino)}" />`}
 </head><body><a href="${esc(destino)}">Escuchar el episodio</a></body></html>`;
 
   res.statusCode = 200;
