@@ -103,7 +103,7 @@
   }
 
   function urlCompartir(ep) {
-    return location.origin + "/api/ep?id=" + encodeURIComponent(ep.id) + "&v=2";
+    return location.origin + "/api/ep?id=" + encodeURIComponent(ep.id) + "&v=3";
   }
 
   function compartirFacebook(ep) {

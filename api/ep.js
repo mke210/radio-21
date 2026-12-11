@@ -53,7 +53,9 @@ module.exports = async (req, res) => {
   const descripcion =
     "¡Estamos estrenando un nuevo capítulo! Escúchanos en Radio 21 y déjanos tu me gusta para continuar con este proyecto. 💛 " + resto;
   // La portada se sirve por /api/img para que siempre tenga un tipo de imagen válido
-const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id)}` : `${origin}/img/logo-podcast21.png`;
+// El "h" cambia cuando cambias la portada, así Facebook no reutiliza una imagen vieja.
+  const hash = s => { let n = 0; for (const c of String(s)) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n.toString(36); };
+  const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id)}&h=${hash(ep.imagen)}` : `${origin}/img/logo-podcast21.png`;
   const v = String((req.query && req.query.v) || "").replace(/[^\w-]/g, "").slice(0, 12);
   const urlPropia = `${origin}/api/ep?id=${encodeURIComponent(id)}` + (v ? `&v=${v}` : "");
 
@@ -80,6 +82,6 @@ ${depurar ? "" : `<script>location.replace(${JSON.stringify(destino).replace(/</
 
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
   res.end(html);
 };

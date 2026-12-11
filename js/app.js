@@ -1322,7 +1322,7 @@
   }
 
   function urlEpisodio(id) {
-    return location.origin + "/api/ep?id=" + encodeURIComponent(id) + "&v=2";
+    return location.origin + "/api/ep?id=" + encodeURIComponent(id) + "&v=3";
   }
 
   function compartirFacebook(item) {
