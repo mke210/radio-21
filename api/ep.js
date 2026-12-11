@@ -74,8 +74,9 @@ const imagen = (ep && ep.imagen) ? `${origin}/api/img?id=${encodeURIComponent(id
 <meta name="twitter:title" content="${esc(titulo)}" />
 <meta name="twitter:description" content="${esc(descripcion)}" />
 <meta name="twitter:image" content="${esc(imagen)}" />
-${depurar ? "" : `<meta http-equiv="refresh" content="0;url=${esc(destino)}" />`}
-</head><body><a href="${esc(destino)}">Escuchar el episodio</a></body></html>`;
+</head><body><a href="${esc(destino)}">Escuchar el episodio</a>
+${depurar ? "" : `<script>location.replace(${JSON.stringify(destino).replace(/</g, "\\u003c")});</script>`}
+</body></html>`;
 
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
